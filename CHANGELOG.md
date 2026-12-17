@@ -27,7 +27,7 @@ How releases are recorded:
 - `APP_VERSION` in `wpkn_flask/app.py` (shown in the status bar) is bumped by hand to match.
 - The release commit gets an annotated git tag (`git tag -a vX.Y.Z`).
 
-## [v1.6] - unreleased
+## [v1.6] - 2026-12-16
 
 ### Added
 - **Sortable columns on Search and New Releases.** Click a column heading to sort, click again to reverse; an arrow marks the sorted column. Sorting happens in the browser on the rows already shown (`static/sort_table.js`), no reload. Call No. sorts by media type then number (CD-999 before CD-1000), Year sorts numerically, text ignores case and accents, and blank cells always go last. Search still caps results at 200, and the results line says that sorting reorders only those 200.
