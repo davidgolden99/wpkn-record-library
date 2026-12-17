@@ -9,6 +9,7 @@
     <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicon-32x32.png') }}">
     <link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='favicon-16x16.png') }}">
     <link rel="apple-touch-icon" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
+    <script src="{{ url_for('static', filename='sort_table.js') }}" defer></script>
 </head>
 <body>
     <header>
@@ -85,6 +86,15 @@
                     </select>
                 </div>
                 <div class="field">
+                    <label for="media_type">Media Type</label>
+                    <select id="media_type" name="media_type">
+                        <option value="">(All)</option>
+                        {% for mt in media_types %}
+                        <option value="{{ mt.ID }}" {% if media_type == mt.ID|string %}selected{% endif %}>{{ mt.Media }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="field">
                     <label for="style">Style</label>
                     <input type="text" id="style" name="style" value="{{ style }}">
                 </div>
@@ -101,8 +111,16 @@
         </form>
 
         {% if results %}
-        <p>{{ record_count }} records found{% if record_count == 200 %} (showing first 200 — refine your search for more specific results){% endif %}</p>
-        <table>
+        <p>{{ record_count }} records found{% if record_count == 200 %} (showing first 200 — refine your search for more specific results; sorting a column reorders only these 200){% endif %}. Click a column heading to sort.</p>
+        {% if current_user.is_authenticated %}
+        {# Comments mixes internal and programmer-facing notes, so staff only (v1.6).
+           Anonymous visitors get no Comments in the HTML at all. #}
+        <label class="checkbox-label comments-toggle">
+            <input type="checkbox" id="show_comments"> Show comments
+        </label>
+        {% endif %}
+        <div class="table-scroll">
+        <table class="sortable{% if current_user.is_authenticated %} hide-comments{% endif %}" id="results-table">
             <thead>
                 <tr>
                     <th>Call No.</th>
@@ -110,24 +128,34 @@
                     <th>Title</th>
                     <th>Genre</th>
                     <th>Style</th>
-                    <th>Year</th>
+                    <th data-sort-type="num">Year</th>
                     <th>Location</th>
+                    {% if current_user.is_authenticated %}<th class="col-comments">Comments</th>{% endif %}
                 </tr>
             </thead>
             <tbody>
                 {% for record in results %}
                 <tr>
-                    <td>{{ record.CallNumber or '—' }}</td>
+                    <td data-sort="{% if record.CallNumber %}{{ record.MediaType }}-{{ '%09d'|format(record.LibraryNumber) }}{% endif %}">{{ record.CallNumber or '—' }}</td>
                     <td>{{ record.Artist }}</td>
                     <td>{{ record.Title }}</td>
                     <td>{{ record.Genre or '' }}</td>
                     <td>{{ record.Style or '' }}</td>
                     <td>{{ record.ReleaseYear or '' }}</td>
                     <td>{{ record.Location }}</td>
+                    {% if current_user.is_authenticated %}<td class="col-comments">{{ record.Comments or '' }}</td>{% endif %}
                 </tr>
                 {% endfor %}
             </tbody>
         </table>
+        </div>
+        {% if current_user.is_authenticated %}
+        <script>
+            document.getElementById("show_comments").addEventListener("change", function () {
+                document.getElementById("results-table").classList.toggle("hide-comments", !this.checked);
+            });
+        </script>
+        {% endif %}
         {% elif request.method == 'POST' %}
         <p>No results found.</p>
         {% endif %}

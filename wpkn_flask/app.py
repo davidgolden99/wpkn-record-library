@@ -11,7 +11,7 @@ load_dotenv()
 
 # Bumped by hand alongside CHANGELOG.md -- not read from git tags (v1.3 was
 # never tagged, so tags aren't reliably in sync with what's deployed).
-APP_VERSION = "1.5"
+APP_VERSION = "1.6"
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("FLASK_SECRET_KEY", "wpkn-library-secret-2026")
@@ -169,7 +169,8 @@ def fetch_new_releases(media_type, limit=50):
             CASE WHEN mt.Media = 'DM' THEN NULL
                  ELSE CONCAT(mt.Media, '-', r.LibraryNumber)
             END AS CallNumber,
-            r.Artist, r.Title, r.Label, r.ReleaseYear, r.Genre,
+            r.MediaType, r.LibraryNumber,
+            r.Artist, r.Title, r.Label, r.ReleaseYear, r.Genre, r.Comments,
             CASE WHEN mt.Media = 'DM' THEN 'Digital'
                  WHEN r.Section IS NULL THEN mt.Media
                  ELSE CONCAT(mt.Media, ' - Section ', r.Section)
@@ -447,8 +448,10 @@ def search():
     genre        = request.form.get("genre", "")
     style        = request.form.get("style", "")
     local_only   = request.form.get("local_only", "")
+    media_type   = request.form.get("media_type", "")
     record_count = 0
     genres       = get_genres()
+    media_types  = get_media_types()
 
     if request.method == "POST":
         db = get_db()
@@ -460,6 +463,7 @@ def search():
                     WHEN mt.Media = 'DM' THEN NULL
                     ELSE CONCAT(mt.Media, '-', r.LibraryNumber)
                 END AS CallNumber,
+                r.MediaType, r.LibraryNumber,
                 r.Artist, r.Title, r.Genre, r.Style, r.ReleaseYear, r.Comments,
                 CASE
                     WHEN mt.Media = 'DM' THEN 'Digital'
@@ -502,6 +506,10 @@ def search():
         if local_only:
             query += " AND r.Comments LIKE %s"
             params.append("%Local%")
+        # Only the offered types (get_media_types() leaves out retired DV).
+        if media_type and media_type in {str(mt["ID"]) for mt in media_types}:
+            query += " AND r.MediaType = %s"
+            params.append(media_type)
 
         query += " ORDER BY r.MediaType, r.LibraryNumber LIMIT 200"
 
@@ -519,6 +527,7 @@ def search():
                            title=title, title_exact=title_exact,
                            genre=genre, style=style,
                            local_only=local_only,
+                           media_type=media_type, media_types=media_types,
                            genres=genres,
                            record_count=record_count)
 
@@ -561,6 +570,7 @@ def entry():
         style          = request.form.get("style", "").strip()
         release_date   = request.form.get("release_date") or None
         release_year   = request.form.get("release_year") or None
+        comments       = request.form.get("comments", "").strip()[:255]
 
         if not media_type or not library_number or not artist or not title:
             message = "Media Type, Artist, and Title are required."
@@ -582,11 +592,12 @@ def entry():
                 cursor.execute("""
                     INSERT INTO RecordLibrary
                         (LibraryNumber, MediaType, Status, Artist, Title, Label,
-                         Genre, Style, ReleaseDate, ReleaseYear, Section)
-                    VALUES (%s, %s, 1, %s, %s, %s, %s, %s, %s, %s, %s)
+                         Genre, Style, ReleaseDate, ReleaseYear, Section, Comments)
+                    VALUES (%s, %s, 1, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                 """, (library_number, media_type, artist, title,
                       label or None, genre or None, style or None,
-                      release_date, release_year or None, section))
+                      release_date, release_year or None, section,
+                      comments or None))
                 db.commit()
                 cursor.close()
                 db.close()

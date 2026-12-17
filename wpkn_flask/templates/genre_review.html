@@ -40,6 +40,7 @@
         {% endif %}
 
         {% if summary %}
+        <div class="table-scroll">
         <table>
             <thead>
                 <tr>
@@ -70,6 +71,7 @@
                 {% endfor %}
             </tbody>
         </table>
+        </div>
         {% else %}
         <p>No batches have been assigned yet (see <code>migration/assign_genre_batch.sql</code>).</p>
         {% endif %}

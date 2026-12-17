@@ -72,6 +72,7 @@
         {% if artist_matches %}
         <div class="lookup-results">
             <p>{{ artist_matches|length }} record(s) matching &ldquo;{{ matches_for }}&rdquo;{% if artist_matches|length == 200 %} (showing first 200 — narrow your search){% endif %} — pick one to edit:</p>
+            <div class="table-scroll">
             <table>
                 <thead>
                     <tr>
@@ -102,6 +103,7 @@
                     {% endfor %}
                 </tbody>
             </table>
+            </div>
         </div>
         {% endif %}
 
@@ -173,6 +175,10 @@
                         <label for="genre">Genre</label>
                         <select id="genre" name="genre">
                             <option value="">(None)</option>
+                            {% if record.Genre and record.Genre not in genres %}
+                            {# Off-list value: keep it selected so saving another field doesn't blank Genre. #}
+                            <option value="{{ record.Genre }}" selected>{{ record.Genre }} (not on list)</option>
+                            {% endif %}
                             {% for g in genres %}
                             <option value="{{ g }}"
                                 {% if record.Genre == g %}selected{% endif %}>

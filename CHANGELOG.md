@@ -27,6 +27,24 @@ How releases are recorded:
 - `APP_VERSION` in `wpkn_flask/app.py` (shown in the status bar) is bumped by hand to match.
 - The release commit gets an annotated git tag (`git tag -a vX.Y.Z`).
 
+## [v1.6] - unreleased
+
+### Added
+- **Sortable columns on Search and New Releases.** Click a column heading to sort, click again to reverse; an arrow marks the sorted column. Sorting happens in the browser on the rows already shown (`static/sort_table.js`), no reload. Call No. sorts by media type then number (CD-999 before CD-1000), Year sorts numerically, text ignores case and accents, and blank cells always go last. Search still caps results at 200, and the results line says that sorting reorders only those 200.
+- **Show comments (logged-in users only)** on Search and New Releases. A checkbox above the results shows or hides a Comments column. Comments still mixes internal librarian notes with programmer-facing ones, so anonymous visitors get no Comments in the page at all, not just a hidden column. Revisit once the Comments cleanup is done.
+- **Media Type filter on Search**: All (default), CD, LP or DM. Retired DV isn't offered, and a DV value sent by hand is ignored.
+- **Comments field on Add Record**: optional, up to 255 characters. Typing "Local" there makes the record show up under Search's "Local artists".
+- **Phone and tablet layout** ([#1](https://github.com/davidgolden99/wpkn-record-library/issues/1)). The nav bar and form rows wrap instead of running off the screen, fields go full width on a phone, and every results table scrolls sideways inside its own box. Checked at 375 px and 768 px on every page. A card-style mobile view is still a later idea.
+
+### Fixed
+- **Edit no longer blanks an off-list Genre.** Opening a record whose Genre isn't in the Genre list (e.g. "VOCAL") and saving any other change used to clear its Genre, because the dropdown had no matching option. The current value is now kept, shown as "(not on list)", unless an approved genre is picked.
+- Call numbers no longer break across two lines in results tables.
+
+### Data and scripts (already run on prod)
+- `migration/assign_genre_batch.sql`: genre batches start at "A". Artists starting with punctuation are skipped, and artists starting with a digit come after Z.
+- `migration/new_releases/2026_12_12_new_releases.sql`: 29 new digital releases, run 2026-12-16. New-release batches are now added this way, as committed scripts.
+- `migration/cleanup/2026_12_16_remove_new_releases_comment.sql`: removed "New releases" from Comments on every record, keeping any other text, run 2026-12-16.
+
 ## [v1.5] - 2026-10-04
 
 ### Added
