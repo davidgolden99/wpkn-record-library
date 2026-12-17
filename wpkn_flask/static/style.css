@@ -196,6 +196,16 @@ th {
     font-size: 0.9em;
 }
 
+/* Show-comments toggle (logged-in users only) */
+.comments-toggle {
+    display: inline-block;
+    margin: 4px 0;
+}
+
+table.hide-comments .col-comments {
+    display: none;
+}
+
 /* Sortable results tables (sort_table.js) */
 th.sort-header {
     cursor: pointer;

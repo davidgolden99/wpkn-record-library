@@ -70,7 +70,14 @@
 
         {% if results %}
         <p>{{ results|length }} most recently added record(s), newest first. Click a column heading to sort.</p>
-        <table class="sortable">
+        {% if current_user.is_authenticated %}
+        {# Comments mixes internal and programmer-facing notes, so staff only (v1.6).
+           Anonymous visitors get no Comments in the HTML at all. #}
+        <label class="checkbox-label comments-toggle">
+            <input type="checkbox" id="show_comments"> Show comments
+        </label>
+        {% endif %}
+        <table class="sortable{% if current_user.is_authenticated %} hide-comments{% endif %}" id="results-table">
             <thead>
                 <tr>
                     <th>Call No.</th>
@@ -80,6 +87,7 @@
                     <th data-sort-type="num">Year</th>
                     <th>Genre</th>
                     <th>Location</th>
+                    {% if current_user.is_authenticated %}<th class="col-comments">Comments</th>{% endif %}
                 </tr>
             </thead>
             <tbody>
@@ -92,10 +100,18 @@
                     <td>{{ record.ReleaseYear or '' }}</td>
                     <td>{{ record.Genre or '' }}</td>
                     <td>{{ record.Location }}</td>
+                    {% if current_user.is_authenticated %}<td class="col-comments">{{ record.Comments or '' }}</td>{% endif %}
                 </tr>
                 {% endfor %}
             </tbody>
         </table>
+        {% if current_user.is_authenticated %}
+        <script>
+            document.getElementById("show_comments").addEventListener("change", function () {
+                document.getElementById("results-table").classList.toggle("hide-comments", !this.checked);
+            });
+        </script>
+        {% endif %}
         {% elif request.method == 'POST' and not media_type %}
         <p>Pick a Media Type above to see recent additions.</p>
         {% elif request.method == 'POST' %}
