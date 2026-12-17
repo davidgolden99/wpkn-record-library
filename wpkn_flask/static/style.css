@@ -233,6 +233,11 @@ th[aria-sort="ascending"]::after {
     opacity: 1;
 }
 
+/* Keep call numbers like CD-10732 on one line. */
+table.sortable td:first-child {
+    white-space: nowrap;
+}
+
 th[aria-sort="descending"]::after {
     content: " \25BC";          /* ▼ */
     opacity: 1;

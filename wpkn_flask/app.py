@@ -11,7 +11,7 @@ load_dotenv()
 
 # Bumped by hand alongside CHANGELOG.md -- not read from git tags (v1.3 was
 # never tagged, so tags aren't reliably in sync with what's deployed).
-APP_VERSION = "1.5"
+APP_VERSION = "1.6"
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("FLASK_SECRET_KEY", "wpkn-library-secret-2026")
