@@ -169,6 +169,7 @@ def fetch_new_releases(media_type, limit=50):
             CASE WHEN mt.Media = 'DM' THEN NULL
                  ELSE CONCAT(mt.Media, '-', r.LibraryNumber)
             END AS CallNumber,
+            r.MediaType, r.LibraryNumber,
             r.Artist, r.Title, r.Label, r.ReleaseYear, r.Genre,
             CASE WHEN mt.Media = 'DM' THEN 'Digital'
                  WHEN r.Section IS NULL THEN mt.Media
@@ -462,6 +463,7 @@ def search():
                     WHEN mt.Media = 'DM' THEN NULL
                     ELSE CONCAT(mt.Media, '-', r.LibraryNumber)
                 END AS CallNumber,
+                r.MediaType, r.LibraryNumber,
                 r.Artist, r.Title, r.Genre, r.Style, r.ReleaseYear, r.Comments,
                 CASE
                     WHEN mt.Media = 'DM' THEN 'Digital'

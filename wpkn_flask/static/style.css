@@ -196,6 +196,34 @@ th {
     font-size: 0.9em;
 }
 
+/* Sortable results tables (sort_table.js) */
+th.sort-header {
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+}
+
+th.sort-header:hover,
+th.sort-header:focus {
+    background-color: #2c4a80;
+    outline: none;
+}
+
+th.sort-header::after {
+    content: " \2195";          /* ↕ sortable */
+    opacity: 0.4;
+}
+
+th[aria-sort="ascending"]::after {
+    content: " \25B2";          /* ▲ */
+    opacity: 1;
+}
+
+th[aria-sort="descending"]::after {
+    content: " \25BC";          /* ▼ */
+    opacity: 1;
+}
+
 td {
     padding: 8px 10px;
     border-bottom: 1px solid #eee;

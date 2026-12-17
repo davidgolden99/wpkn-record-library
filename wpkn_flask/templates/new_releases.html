@@ -9,6 +9,7 @@
     <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicon-32x32.png') }}">
     <link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='favicon-16x16.png') }}">
     <link rel="apple-touch-icon" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
+    <script src="{{ url_for('static', filename='sort_table.js') }}" defer></script>
 </head>
 <body>
     <header>
@@ -68,15 +69,15 @@
         </form>
 
         {% if results %}
-        <p>{{ results|length }} most recently added record(s).</p>
-        <table>
+        <p>{{ results|length }} most recently added record(s), newest first. Click a column heading to sort.</p>
+        <table class="sortable">
             <thead>
                 <tr>
                     <th>Call No.</th>
                     <th>Artist</th>
                     <th>Title</th>
                     <th>Label</th>
-                    <th>Year</th>
+                    <th data-sort-type="num">Year</th>
                     <th>Genre</th>
                     <th>Location</th>
                 </tr>
@@ -84,7 +85,7 @@
             <tbody>
                 {% for record in results %}
                 <tr>
-                    <td>{{ record.CallNumber or '—' }}</td>
+                    <td data-sort="{% if record.CallNumber %}{{ record.MediaType }}-{{ '%09d'|format(record.LibraryNumber) }}{% endif %}">{{ record.CallNumber or '—' }}</td>
                     <td>{{ record.Artist }}</td>
                     <td>{{ record.Title }}</td>
                     <td>{{ record.Label or '' }}</td>

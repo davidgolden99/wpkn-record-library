@@ -9,6 +9,7 @@
     <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicon-32x32.png') }}">
     <link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='favicon-16x16.png') }}">
     <link rel="apple-touch-icon" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
+    <script src="{{ url_for('static', filename='sort_table.js') }}" defer></script>
 </head>
 <body>
     <header>
@@ -110,8 +111,8 @@
         </form>
 
         {% if results %}
-        <p>{{ record_count }} records found{% if record_count == 200 %} (showing first 200 — refine your search for more specific results){% endif %}</p>
-        <table>
+        <p>{{ record_count }} records found{% if record_count == 200 %} (showing first 200 — refine your search for more specific results; sorting a column reorders only these 200){% endif %}. Click a column heading to sort.</p>
+        <table class="sortable">
             <thead>
                 <tr>
                     <th>Call No.</th>
@@ -119,14 +120,14 @@
                     <th>Title</th>
                     <th>Genre</th>
                     <th>Style</th>
-                    <th>Year</th>
+                    <th data-sort-type="num">Year</th>
                     <th>Location</th>
                 </tr>
             </thead>
             <tbody>
                 {% for record in results %}
                 <tr>
-                    <td>{{ record.CallNumber or '—' }}</td>
+                    <td data-sort="{% if record.CallNumber %}{{ record.MediaType }}-{{ '%09d'|format(record.LibraryNumber) }}{% endif %}">{{ record.CallNumber or '—' }}</td>
                     <td>{{ record.Artist }}</td>
                     <td>{{ record.Title }}</td>
                     <td>{{ record.Genre or '' }}</td>
