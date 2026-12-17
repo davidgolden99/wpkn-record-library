@@ -570,6 +570,7 @@ def entry():
         style          = request.form.get("style", "").strip()
         release_date   = request.form.get("release_date") or None
         release_year   = request.form.get("release_year") or None
+        comments       = request.form.get("comments", "").strip()[:255]
 
         if not media_type or not library_number or not artist or not title:
             message = "Media Type, Artist, and Title are required."
@@ -591,11 +592,12 @@ def entry():
                 cursor.execute("""
                     INSERT INTO RecordLibrary
                         (LibraryNumber, MediaType, Status, Artist, Title, Label,
-                         Genre, Style, ReleaseDate, ReleaseYear, Section)
-                    VALUES (%s, %s, 1, %s, %s, %s, %s, %s, %s, %s, %s)
+                         Genre, Style, ReleaseDate, ReleaseYear, Section, Comments)
+                    VALUES (%s, %s, 1, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                 """, (library_number, media_type, artist, title,
                       label or None, genre or None, style or None,
-                      release_date, release_year or None, section))
+                      release_date, release_year or None, section,
+                      comments or None))
                 db.commit()
                 cursor.close()
                 db.close()
