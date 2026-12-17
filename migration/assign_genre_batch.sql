@@ -7,6 +7,10 @@
 -- could never answer these, so no volunteer effort is wasted. Skips anything
 -- already assigned to someone. Sorted by artist so one decision covers every
 -- album by that artist.
+--
+-- Batches start at "A": artists whose name (ignoring leading spaces) starts
+-- with punctuation or is blank (e.g. "!!!", "'Til Tuesday") are skipped, and
+-- artists starting with a digit (e.g. "10 FOOT POLE") come after Z.
 
 SET @volunteer  = 'CHANGE_ME';   -- must match the volunteer's Username exactly
 SET @batch_size = 250;
@@ -28,8 +32,9 @@ WHERE r.Status = 1
   AND (r.Genre IS NULL OR r.Genre = '''')
   AND g.Artist IS NULL
   AND s.record_id IS NULL
+  AND TRIM(r.Artist) REGEXP ''^[[:alnum:]]''
   AND (SELECT COUNT(*) FROM Users WHERE Username = ?) = 1
-ORDER BY r.Artist, r.Title, r.ID
+ORDER BY TRIM(r.Artist) REGEXP ''^[[:digit:]]'', TRIM(r.Artist), r.Title, r.ID
 LIMIT ?';
 PREPARE stmt FROM @sql;
 EXECUTE stmt USING @volunteer, @volunteer, @batch_size;
