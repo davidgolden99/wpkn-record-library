@@ -85,6 +85,15 @@
                     </select>
                 </div>
                 <div class="field">
+                    <label for="media_type">Media Type</label>
+                    <select id="media_type" name="media_type">
+                        <option value="">(All)</option>
+                        {% for mt in media_types %}
+                        <option value="{{ mt.ID }}" {% if media_type == mt.ID|string %}selected{% endif %}>{{ mt.Media }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="field">
                     <label for="style">Style</label>
                     <input type="text" id="style" name="style" value="{{ style }}">
                 </div>

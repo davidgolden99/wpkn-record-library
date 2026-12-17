@@ -447,8 +447,10 @@ def search():
     genre        = request.form.get("genre", "")
     style        = request.form.get("style", "")
     local_only   = request.form.get("local_only", "")
+    media_type   = request.form.get("media_type", "")
     record_count = 0
     genres       = get_genres()
+    media_types  = get_media_types()
 
     if request.method == "POST":
         db = get_db()
@@ -502,6 +504,10 @@ def search():
         if local_only:
             query += " AND r.Comments LIKE %s"
             params.append("%Local%")
+        # Only the offered types (get_media_types() leaves out retired DV).
+        if media_type and media_type in {str(mt["ID"]) for mt in media_types}:
+            query += " AND r.MediaType = %s"
+            params.append(media_type)
 
         query += " ORDER BY r.MediaType, r.LibraryNumber LIMIT 200"
 
@@ -519,6 +525,7 @@ def search():
                            title=title, title_exact=title_exact,
                            genre=genre, style=style,
                            local_only=local_only,
+                           media_type=media_type, media_types=media_types,
                            genres=genres,
                            record_count=record_count)
 
