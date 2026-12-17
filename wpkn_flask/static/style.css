@@ -14,8 +14,10 @@ header {
     margin-bottom: 20px;
     border-radius: 4px;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
+    gap: 12px;
 }
 
 .header-title {
@@ -32,6 +34,7 @@ header {
 
 nav {
     display: flex;
+    flex-wrap: wrap;
     gap: 10px;
 }
 
@@ -135,6 +138,7 @@ h1 {
 
 .search-fields {
     display: flex;
+    flex-wrap: wrap;
     gap: 20px;
     margin-bottom: 15px;
 }
@@ -310,6 +314,7 @@ h2 {
 
 .entry-row {
     display: flex;
+    flex-wrap: wrap;
     gap: 20px;
 }
 
@@ -357,6 +362,7 @@ h2 {
 
 .search-panel {
     display: flex;
+    flex-wrap: wrap;
     gap: 20px;
     align-items: flex-end;
     margin-bottom: 20px;
@@ -446,6 +452,7 @@ h2 {
 /* Genre review (v1.5) */
 .table-scroll {
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
 }
 
 .genre-progress {
@@ -481,4 +488,71 @@ h2 {
     gap: 6px;
     align-items: center;
     margin: 0;
+}
+
+/* ── Phone and tablet (v1.6) ─────────────────────────────────────────────── */
+/* Rows above already wrap (flex-wrap). These breakpoints tighten spacing and
+   let fields use the full width; wide results tables scroll sideways inside
+   .table-scroll instead of stretching the page. */
+
+@media (max-width: 700px) {
+    body {
+        padding: 10px;
+    }
+
+    header {
+        padding: 12px;
+    }
+
+    h1 {
+        font-size: 1.2em;
+    }
+
+    .nav-btn {
+        padding: 6px 10px;
+    }
+
+    .search-fields,
+    .search-panel,
+    .entry-row {
+        gap: 12px;
+    }
+
+    .search-fields .field,
+    .search-panel .field {
+        flex: 1 1 45%;
+        min-width: 140px;
+    }
+
+    .search-fields input[type="text"],
+    .search-fields select,
+    .search-panel input[type="text"],
+    .search-panel select {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .entry-grid {
+        padding: 16px;
+    }
+
+    .table-scroll > table {
+        min-width: 640px;
+    }
+}
+
+@media (max-width: 480px) {
+    .search-fields .field,
+    .search-panel .field,
+    .entry-row .field {
+        flex: 1 1 100%;
+    }
+
+    .entry-row {
+        flex-direction: column;
+    }
+
+    h1 {
+        font-size: 1.05em;
+    }
 }

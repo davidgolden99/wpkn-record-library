@@ -35,6 +35,7 @@
         <div class="entry-message {{ message_type }}">{{ message }}</div>
         {% endif %}
 
+        <div class="table-scroll">
         <table class="admin-table">
             <thead>
                 <tr>
@@ -67,6 +68,7 @@
                 {% endfor %}
             </tbody>
         </table>
+        </div>
 
         <div class="entry-grid" style="margin-top:28px;">
             {% if edit_user %}

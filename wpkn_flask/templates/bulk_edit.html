@@ -72,6 +72,7 @@
 
             <p>{{ records|length }} record(s) found for "{{ artist }}"</p>
 
+            <div class="table-scroll">
             <table>
                 <thead>
                     <tr>
@@ -94,6 +95,7 @@
                     {% endfor %}
                 </tbody>
             </table>
+            </div>
 
             <div class="entry-grid" style="max-width:480px;">
                 <div class="entry-row">
